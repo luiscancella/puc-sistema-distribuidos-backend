@@ -1,5 +1,6 @@
 import math
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from uuid import UUID
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy import select
@@ -17,6 +18,8 @@ from ..services.minio_service import upload_photo
 from ..services.streak import calculate_current_streak, points_for_streak
 
 router = APIRouter(prefix="/check-ins", tags=["check-ins"])
+
+LOCAL_TZ = ZoneInfo("America/Sao_Paulo")
 
 DAY_MAP = {
     0: "MONDAY",
@@ -39,9 +42,9 @@ def _haversine(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _checkin_window(schedule: CourseSchedule, session_date: date):
-    start = datetime.combine(session_date, schedule.starts_at).replace(tzinfo=timezone.utc)
+    start = datetime.combine(session_date, schedule.starts_at, tzinfo=LOCAL_TZ)
     if schedule.ends_at:
-        end = datetime.combine(session_date, schedule.ends_at).replace(tzinfo=timezone.utc) + timedelta(minutes=30)
+        end = datetime.combine(session_date, schedule.ends_at, tzinfo=LOCAL_TZ) + timedelta(minutes=30)
     else:
         end = start + timedelta(hours=2, minutes=30)
     return start, end
@@ -55,7 +58,7 @@ async def current_class(
     if not student.group_id:
         return CurrentClassResponse(classSession=None)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(LOCAL_TZ)
     today = now.date()
     today_day = DAY_MAP[today.weekday()]
 
@@ -156,7 +159,7 @@ async def do_checkin(
         )
 
     # Validate time window
-    now = datetime.now(timezone.utc)
+    now = datetime.now(LOCAL_TZ)
     start, end = _checkin_window(schedule, session.date)
     if not (start <= now <= end):
         raise HTTPException(status_code=422, detail="Outside check-in window")
