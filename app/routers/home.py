@@ -4,9 +4,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from ..database import get_db
 from ..dependencies import get_current_student
-from ..models.models import CheckInPhoto, Group, GroupCourse, Student
+from ..models.models import CheckInPhoto, Course, CourseSchedule, Group, GroupCourse, Student
 from ..schemas.schemas import (
-    CheckInInfo, GroupBasic, GroupMemberBasic, HomeResponse, StreakInfo, StudentOut,
+    CheckInInfo, CourseOut, GroupBasic, GroupMemberBasic, HomeResponse, ScheduleOut, StreakInfo, StudentOut,
 )
 from ..services.streak import calculate_current_streak, checked_in_today, points_for_streak
 
@@ -45,7 +45,40 @@ async def get_home(
                         points=pts,
                     )
                 )
-            group_data = GroupBasic(members=group_members)
+            
+            courses_result = await db.execute(
+                select(Course).where(Course.id.in_(
+                    select(GroupCourse.course_id).where(GroupCourse.group_id == group.id)
+                ))
+            )
+            courses_list = courses_result.scalars().all()
+            courses_out = []
+            for course in courses_list:
+                schedules_result = await db.execute(
+                    select(CourseSchedule).where(CourseSchedule.course_id == course.id)
+                    .order_by(CourseSchedule.day, CourseSchedule.starts_at)
+                )
+                schedules = [
+                    ScheduleOut(
+                        id=s.id,
+                        day=s.day,
+                        startsAt=s.starts_at.isoformat(),
+                        endsAt=s.ends_at.isoformat() if s.ends_at else None,
+                    )
+                    for s in schedules_result.scalars().all()
+                ]
+                courses_out.append(
+                    CourseOut(
+                        id=course.id,
+                        shortLabel=course.short_label,
+                        name=course.name,
+                        teacher=course.teacher,
+                        location=course.location,
+                        schedules=schedules,
+                    )
+                )
+            
+            group_data = GroupBasic(members=group_members, courses=courses_out)
 
     return HomeResponse(
         streak=StreakInfo(

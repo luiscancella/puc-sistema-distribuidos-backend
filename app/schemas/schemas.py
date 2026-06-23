@@ -109,6 +109,7 @@ class GroupMemberBasic(BaseModel):
 
 class GroupBasic(BaseModel):
     members: List[GroupMemberBasic]
+    courses: List[CourseOut] = []
 
 
 class HomeResponse(BaseModel):
