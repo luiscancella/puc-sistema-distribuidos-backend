@@ -3,11 +3,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .routers import auth, checkins, groups, home, profile, universities
 from .services.minio_service import ensure_bucket
-
+from .seed import seed
+from .database import init_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await init_db()
     ensure_bucket()
+    await seed()
     yield
 
 
