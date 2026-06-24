@@ -4,10 +4,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..database import get_db
 from ..dependencies import get_current_student
 from ..models.models import CheckInPhoto, Group, Student, University
-from ..schemas.schemas import ProfileResponse, ProfileStats, StudentOut
+from ..schemas.schemas import ProfileResponse, ProfileStats, RegisterPushTokenRequest, StudentOut
 from ..services.streak import calculate_best_streak, calculate_current_streak
 
 router = APIRouter(tags=["profile"])
+
+
+@router.post("/profile/push-token")
+async def register_push_token(
+    body: RegisterPushTokenRequest,
+    db: AsyncSession = Depends(get_db),
+    student: Student = Depends(get_current_student),
+):
+    student.push_token = body.pushToken
+    await db.commit()
+    return {"ok": True}
 
 
 @router.get("/profile", response_model=ProfileResponse)

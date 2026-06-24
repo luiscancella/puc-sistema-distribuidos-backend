@@ -39,6 +39,7 @@ class Student(Base):
     email = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
     group_id = Column(UUID(as_uuid=True), ForeignKey("groups.id"), nullable=True)
+    push_token = Column(String, nullable=True)
     group = relationship("Group", back_populates="students")
     attendance_records = relationship("AttendanceRecord", back_populates="student")
     checkin_photos = relationship("CheckInPhoto", back_populates="student")

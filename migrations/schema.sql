@@ -19,7 +19,8 @@ CREATE TABLE students (
   name          TEXT  NOT NULL,
   email         TEXT  UNIQUE NOT NULL,
   password_hash TEXT  NOT NULL,
-  group_id      UUID  REFERENCES groups(id)
+  group_id      UUID  REFERENCES groups(id),
+  push_token    TEXT
 );
 
 CREATE TABLE courses (

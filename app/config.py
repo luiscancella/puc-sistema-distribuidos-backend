@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     MINIO_SECRET_KEY: str = "minioadmin"
     MINIO_BUCKET: str = "checkins"
 
+    FIREBASE_CREDENTIALS_PATH: str = "campus-quest-8b233.json"
+
     @property
     def DATABASE_URL(self) -> str:
         return (

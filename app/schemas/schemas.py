@@ -162,3 +162,7 @@ class TooFarError(BaseModel):
 
 class AlreadyCheckedInError(BaseModel):
     error: str = "ALREADY_CHECKED_IN"
+
+
+class RegisterPushTokenRequest(BaseModel):
+    pushToken: str

@@ -1,3 +1,4 @@
+import logging
 import math
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -15,7 +16,10 @@ from ..models.models import (
 )
 from ..schemas.schemas import CheckInResponse, ClassSessionOut, CourseSessionOut, CurrentClassResponse
 from ..services.minio_service import upload_photo
+from ..services.push import send_checkin_notification
 from ..services.streak import calculate_current_streak, points_for_streak
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/check-ins", tags=["check-ins"])
 
@@ -206,6 +210,27 @@ async def do_checkin(
     except IntegrityError:
         await db.rollback()
         raise HTTPException(status_code=409, detail={"error": "ALREADY_CHECKED_IN"})
+
+    try:
+        if student.group_id:
+            members_result = await db.execute(
+                select(Student).where(
+                    Student.group_id == student.group_id,
+                    Student.id != student.id,
+                    Student.push_token.isnot(None),
+                )
+            )
+            members = members_result.scalars().all()
+            tokens = [m.push_token for m in members]
+            if tokens:
+                invalid_tokens = send_checkin_notification(tokens, student.name, course.name)
+                if invalid_tokens:
+                    for member in members:
+                        if member.push_token in invalid_tokens:
+                            member.push_token = None
+                    await db.commit()
+    except Exception:
+        logger.exception("Failed to send check-in push notification")
 
     return CheckInResponse(
         checkInPhotoId=checkin.id,
