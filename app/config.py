@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     MINIO_BUCKET: str = "checkins"
 
     FIREBASE_CREDENTIALS_PATH: str = "campus-quest-8b233.json"
+    FIREBASE_CREDENTIALS_JSON: str = ""
 
     @property
     def DATABASE_URL(self) -> str:

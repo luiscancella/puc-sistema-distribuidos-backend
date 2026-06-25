@@ -2,5 +2,6 @@
 .venv
 __pycache__/
 BACKEND.md
+.DS_Store
 # Conta de Serviço - Firebase
-campus-quest-8b233-*
+campus-quest-8b233.json

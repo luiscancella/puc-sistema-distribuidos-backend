@@ -1,0 +1,10 @@
+.env
+.env.*
+*.json
+!requirements.txt
+__pycache__
+.pytest_cache
+.git
+.gitignore
+*.pyc
+*.pyo

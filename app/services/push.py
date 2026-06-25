@@ -1,3 +1,4 @@
+import json
 import logging
 import firebase_admin
 from firebase_admin import credentials, messaging
@@ -11,7 +12,11 @@ _initialized = False
 def _ensure_initialized() -> None:
     global _initialized
     if not _initialized:
-        firebase_admin.initialize_app(credentials.Certificate(settings.FIREBASE_CREDENTIALS_PATH))
+        if settings.FIREBASE_CREDENTIALS_JSON:
+            cert = credentials.Certificate(json.loads(settings.FIREBASE_CREDENTIALS_JSON))
+        else:
+            cert = credentials.Certificate(settings.FIREBASE_CREDENTIALS_PATH)
+        firebase_admin.initialize_app(cert)
         _initialized = True
 
 
