@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     FIREBASE_CREDENTIALS_PATH: str = "campus-quest-8b233.json"
     FIREBASE_CREDENTIALS_JSON: str = ""
 
-    model_config = {"env_file": ".env"}
+    model_config = {"env_file": ".env", "extra": "ignore"}
 
 
 settings = Settings()
